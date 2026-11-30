@@ -142,6 +142,8 @@ void global_destroy(void)
     print_cpus();
 
     free_pq();
+    free_fq();
+    free_pqs();
     free_cpus();
 }
 
@@ -165,6 +167,8 @@ void *clock_run (void *arg)
         pthread_cond_broadcast(&ct_cond2);
     }
     pthread_mutex_unlock(&ct_mutex);
+
+    print_pq();
 
     return NULL;
 }
@@ -247,7 +251,6 @@ void *generate_process (void *arg)
         }
     }
     pthread_mutex_unlock(&tg_mutex);
-    print_pq();
     return NULL;
 }
 
@@ -287,7 +290,7 @@ PCB *create_pcb ()
     return pcb;
 }
 
-void add_process_to_queue ( PCB *pcb)
+void add_process_to_queue (PCB *pcb)
 {
     if ( pcb->nice < 200)
     {
@@ -312,12 +315,29 @@ void add_process_to_queue ( PCB *pcb)
         else {
             pcb->next         = pqs.last;
             pcb->next->behind = pcb;
-            pqs.last           = pcb;
+            pqs.last          = pcb;
         }
         pqs.size++;
     }
     pcb->state = READY;
     
+}
+void add_finished_to_queue (PCB *pcb)
+{
+   
+    if (fq.first == NULL) 
+    {
+        fq.first = pcb;
+        fq.last  = pcb;
+    }
+    else {
+        pcb->next         = fq.last;
+        pcb->next->behind = pcb;
+        fq.last           = pcb;
+    }
+    fq.size++;
+    
+    pcb->state = FINISHED;
 }
 
 void cpus_alloc ()
@@ -342,19 +362,48 @@ void cpus_alloc ()
 
 void print_pq () 
 {
+    printf("Sartu da\n");
+    PCB *current;
     if (pq.size >= 1)
     {
-        PCB *current = pq.last;
+        current = pq.last;
         while (current)
         {
-            /*
-            printf("PCB id: %u\n",       current->id);
+            printf("PROZESUAN:\n");
+            printf("PCB id: %u\n",        current->id);
             printf("PCB life_time: %u\n", current->life_time);
             printf("------------------------------------\n");
-            */
             current = current->next;
         }
     }
+
+    if (pqs.size >= 1)
+    {
+        current = pqs.last;
+        while (current)
+        {
+            printf("ESPEZIALAK:\n");
+            printf("PCB id: %u\n",        current->id);
+            printf("PCB life_time: %u\n", current->life_time);
+            printf("------------------------------------\n");
+            current = current->next;
+        }
+    }
+
+    if (fq.size >= 1)
+    {
+        current = fq.last;
+        while (current)
+        {
+            printf("BUKATUTA:\n");
+            printf("PCB id: %u\n",        current->id);
+            printf("PCB life_time: %u\n", current->life_time);
+            printf("------------------------------------\n");
+            current = current->next;
+        }
+    }
+
+    printf("Irten da\n");
 }
 
 void free_pq ()
@@ -370,6 +419,36 @@ void free_pq ()
         }
         pq.last = pq.first = NULL;
         pq.size = 0;
+    }
+}
+void free_fq ()
+{
+    if (fq.size > 0) {
+        PCB *current = fq.last, *next;
+        while (current)
+        {
+            next = current->next;
+            free(current);
+
+            current = next;
+        }
+        fq.last = fq.first = NULL;
+        fq.size = 0;
+    }
+}
+void free_pqs ()
+{
+    if (pqs.size > 0) {
+        PCB *current = pqs.last, *next;
+        while (current)
+        {
+            next = current->next;
+            free(current);
+
+            current = next;
+        }
+        pqs.last = pqs.first = NULL;
+        pqs.size = 0;
     }
 }
 
@@ -401,6 +480,7 @@ void *process_run (void *args)
     ThreadArgs *thread = (ThreadArgs *) args;
     PCB *pcb = thread->pcb;
     uint32_t my_gen = thread->gen;
+    uint32_t process_time = 0;
     //printf("Haria exekutatzen\n");
     pthread_mutex_lock(&threads_run_mutex);
     while (!ct_end)
@@ -417,27 +497,32 @@ void *process_run (void *args)
         
         pcb->life_time -= 1;
         my_gen = tick_gen;
+        process_time++;
 
         pthread_mutex_lock(&thread_remaining_mutex);
         remaining_threads++;
         pthread_cond_signal(&thread_run_cond2);
         pthread_mutex_unlock(&thread_remaining_mutex);
 
-        if (pcb->life_time == 0)
+        if (pcb->life_time == 0 || process_time >= QUANTUM)
             break;
     }
     pthread_mutex_lock(&thread_in_use_mutex);
     cfg.threads_in_use -= 1;
+    if (pcb->life_time == 0)
+        add_finished_to_queue(pcb);
+    else
+        add_process_to_queue(pcb);
     pthread_mutex_unlock(&thread_in_use_mutex);
 
+    /*
     printf("BUKATUTA:\n");
     printf("PCB id: %u\n",        pcb->id);
     printf("PCB life_time: %u\n", pcb->life_time);
     printf("------------------------------------\n");
 
-    /* Egoera aldatu (FINICHED) eta gehitu bukatuen listara */
-
-    free(pcb);
+    Egoera aldatu (FINISHED) eta gehitu bukatuen listara
+    */
     thread->pcb = NULL;
 
     pthread_mutex_unlock(&threads_run_mutex);
@@ -448,7 +533,7 @@ void *process_run (void *args)
 void GT_size ()
 {
     if (pq.size > 0) {
-        uint8_t i = 0, j;
+        uint32_t i = 0, j;
         uint8_t found = 0;
         while (!found && i < cfg.n_cpus)
         {
@@ -470,7 +555,7 @@ void GT_size ()
             pq.first->state = RUNNING;
             pq.first = pq.first->behind;
 
-            if (pq.size == 1) {
+            if (pq.first == NULL) {
                 pq.last  = NULL;
             }
             else {

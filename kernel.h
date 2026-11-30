@@ -7,7 +7,8 @@
 #define RUNNING  1
 #define FINISHED 2
 
-#define QUANTUM  10
+
+#define QUANTUM  20
 
 /* Esleitutako azken ID-adierazten du */
 extern uint32_t global_id; 
@@ -104,7 +105,6 @@ typedef struct FinishedQueue
 {
     PCB *first, *last;
     uint32_t size;
-    pthread_mutex_t mutex;
 } FinishedQueue;
 
 extern FinishedQueue fq;
@@ -119,8 +119,11 @@ void *timer_run (void *arg);
 void *generate_process (void *arg);
 void *scheduler_run (void *arg);
 void add_process_to_queue (PCB *pcb);
+void add_finished_to_queue (PCB *pcb);
 void print_pq ();
 void free_pq ();
+void free_pqs ();
+void free_fq ();
 void free_cpus ();
 void cpus_alloc ();
 void print_cpus ();
