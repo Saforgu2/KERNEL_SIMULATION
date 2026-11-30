@@ -292,6 +292,9 @@ PCB *create_pcb ()
 
 void add_process_to_queue (PCB *pcb)
 {
+    pcb->next   = NULL;
+    pcb->behind = NULL;
+
     if ( pcb->nice < 200)
     {
         if (pq.first == NULL) {
@@ -324,6 +327,8 @@ void add_process_to_queue (PCB *pcb)
 }
 void add_finished_to_queue (PCB *pcb)
 {
+    pcb->next   = NULL;
+    pcb->behind = NULL;
    
     if (fq.first == NULL) 
     {
@@ -331,9 +336,9 @@ void add_finished_to_queue (PCB *pcb)
         fq.last  = pcb;
     }
     else {
-        pcb->next         = fq.last;
-        pcb->next->behind = pcb;
-        fq.last           = pcb;
+        pcb->next       = fq.last;
+        fq.last->behind = pcb;
+        fq.last         = pcb;
     }
     fq.size++;
     
