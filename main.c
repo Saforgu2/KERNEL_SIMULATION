@@ -6,7 +6,7 @@
 
 HWC cfg;
 ProcessQueue pq;
-ProcessQueueSpecial pqs;
+// ProcessQueueSpecial pqs;
 FinishedQueue fq;
 
 

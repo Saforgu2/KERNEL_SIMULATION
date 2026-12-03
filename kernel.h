@@ -7,7 +7,6 @@
 #define RUNNING  1
 #define FINISHED 2
 
-
 #define QUANTUM  20
 
 /* Esleitutako azken ID-adierazten du */
@@ -92,6 +91,7 @@ typedef struct ProcessQueue
 
 extern ProcessQueue pq;
 
+/*
 typedef struct ProcessQueueSpecial
 {
     PCB *first, *last;
@@ -100,6 +100,7 @@ typedef struct ProcessQueueSpecial
 } ProcessQueueSpecial;
 
 extern ProcessQueueSpecial pqs;
+*/
 
 typedef struct FinishedQueue
 {
@@ -129,5 +130,7 @@ void cpus_alloc ();
 void print_cpus ();
 void *process_run (void *args);
 void GT_size ();
+//PCB *queue_pop (ProcessQueue *q);
+
 
 PCB *create_pcb ();

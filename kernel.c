@@ -276,7 +276,7 @@ void *scheduler_run(void *arg)
 PCB *create_pcb ()
 {
     PCB *pcb = malloc(sizeof(PCB));
-    uint8_t nice = rand() % sizeof(uint8_t);
+    uint8_t nice = rand() % 256;
     uint32_t ran_dur = (rand() % cfg.duration + 1)  / 2;
 
     pcb->nice      = nice;
@@ -325,6 +325,7 @@ void add_process_to_queue (PCB *pcb)
     pcb->state = READY;
     
 }
+
 void add_finished_to_queue (PCB *pcb)
 {
     pcb->next   = NULL;
@@ -346,7 +347,6 @@ void add_finished_to_queue (PCB *pcb)
 }
 
 void cpus_alloc ()
-
 {
     cfg.cpus = malloc(cfg.n_cpus * sizeof(CPU));
     uint8_t i, j;
@@ -426,6 +426,7 @@ void free_pq ()
         pq.size = 0;
     }
 }
+
 void free_fq ()
 {
     if (fq.size > 0) {
@@ -441,6 +442,7 @@ void free_fq ()
         fq.size = 0;
     }
 }
+/*
 void free_pqs ()
 {
     if (pqs.size > 0) {
@@ -456,6 +458,7 @@ void free_pqs ()
         pqs.size = 0;
     }
 }
+*/
 
 void print_cpus ()
 {
@@ -534,6 +537,20 @@ void *process_run (void *args)
 
     return NULL;
 }
+/* 
+PCB *queue_pop (ProcessQueue *q)
+{
+    PCB *pcb = q->first;
+    
+    q->first = pcb->behind;
+    if (q->first == NULL)
+    q->last = NULL;
+    else
+    q->first->next = NULL;
+q->size--;
+return pcb;
+}
+*/
 
 void GT_size ()
 {
