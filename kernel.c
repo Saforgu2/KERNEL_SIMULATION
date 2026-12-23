@@ -36,16 +36,16 @@ void PQ_init ()
     pq.last  = NULL;
     pq.size  = 0;
 
-    pqs.first = NULL;
-    pqs.last  = NULL;
-    pqs.size  = 0;
+    // pqs.first = NULL;
+    // pqs.last  = NULL;
+    // pqs.size  = 0;
 
     fq.first = NULL;
     fq.last  = NULL;
     fq.size  = 0;
 
     pthread_mutex_init(&pq.mutex, NULL);
-    pthread_mutex_init(&pqs.mutex, NULL);
+    // pthread_mutex_init(&pqs.mutex, NULL);
 }
 
 void global_init ()
@@ -143,7 +143,7 @@ void global_destroy(void)
 
     free_pq();
     free_fq();
-    free_pqs();
+    // free_pqs();
     free_cpus();
 }
 
@@ -309,18 +309,17 @@ void add_process_to_queue (PCB *pcb)
         }
         pq.size++;
     }else{
-            if (pqs.first == NULL) 
-            {
+        if (pq.first == NULL) {
         
-            pqs.first = pcb;
-            pqs.last  = pcb;
+            pq.first = pcb;
+            pq.last  = pcb;
         }
         else {
-            pcb->next         = pqs.last;
+            pcb->next         = pq.last;
             pcb->next->behind = pcb;
-            pqs.last          = pcb;
+            pq.last           = pcb;
         }
-        pqs.size++;
+        pq.size++;
     }
     pcb->state = READY;
     
@@ -382,6 +381,7 @@ void print_pq ()
         }
     }
 
+    /*
     if (pqs.size >= 1)
     {
         current = pqs.last;
@@ -394,6 +394,7 @@ void print_pq ()
             current = current->next;
         }
     }
+    */
 
     if (fq.size >= 1)
     {
