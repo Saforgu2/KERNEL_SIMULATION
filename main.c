@@ -19,8 +19,16 @@ int main(int argc, char *argv[])
     PQ_init();
     global_init();
     mem_init();
+    uint32_t pgb;
 
-    mem_write(USER_START, 1234);           //bi lerro hauek tamporalak dira(probatzeko)
+    pt_alloc(&pgb);
+    pt_map(pgb, 0);
+    pt_map(pgb, 1);
+    printf("pgb=%u s0=%08X s1=%08X\n", pgb, phys_mem[pgb], phys_mem[pgb + 1]);
+    process_mem_free(pgb);
+    printf("tras liberar: s0=%08X\n", phys_mem[pgb]);
+
+    mem_write(USER_START, 1234);           //(probatzeko)
     printf("%u\n", mem_read(USER_START));
 
     pthread_create(&clock, NULL, clock_run, NULL);

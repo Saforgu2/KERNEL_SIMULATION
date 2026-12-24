@@ -24,5 +24,6 @@ void mem_write (uint32_t addr, uint32_t value);
 int pt_alloc (uint32_t *pgb);
 int frame_alloc (uint32_t *pfn);
 void process_mem_free (uint32_t pgb);
+int pt_map (uint32_t pgb, uint32_t vpnum);
 
 #endif
