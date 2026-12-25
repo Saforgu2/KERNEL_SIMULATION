@@ -277,7 +277,7 @@ PCB *create_pcb ()
 {
     PCB *pcb = malloc(sizeof(PCB));
     uint8_t nice = rand() % 256;
-    uint32_t ran_dur = (rand() % cfg.duration + 1)  / 2;
+    uint32_t ran_dur = (rand() % cfg.duration + 100)  / 2;
 
     pcb->nice      = nice;
     pcb->id        = global_id;

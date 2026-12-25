@@ -19,6 +19,7 @@ int main(int argc, char *argv[])
     PQ_init();
     global_init();
     mem_init();
+    /*
     uint32_t pgb;
 
     pt_alloc(&pgb);
@@ -30,6 +31,9 @@ int main(int argc, char *argv[])
 
     mem_write(USER_START, 1234);           //(probatzeko)
     printf("%u\n", mem_read(USER_START));
+    
+    Kendu dauteke 
+    */
 
     pthread_create(&clock, NULL, clock_run, NULL);
     pthread_create(&timer, NULL, timer_run, NULL);

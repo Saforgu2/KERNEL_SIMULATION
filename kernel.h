@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <pthread.h>
 #include <time.h>
+#include "memory.h"
 
 #define READY    0
 #define RUNNING  1
@@ -36,6 +37,13 @@ extern pthread_cond_t  tsd_cond2;
 extern pthread_cond_t  thread_run_cond;
 extern pthread_cond_t  thread_run_cond2;
 
+typedef struct MM
+{
+    uint32_t data;
+    uint32_t code;
+    uint32_t pgb;
+} MM;
+
 // PCB-aren egitura
 typedef struct PCB
 {
@@ -43,8 +51,12 @@ typedef struct PCB
     uint8_t nice;
     uint32_t id;
     uint32_t life_time;
+    uint32_t pc;
+    uint32_t data;
+    uint32_t regs[REGS_NUM];
     struct PCB *next;
     struct PCB *behind;
+    MM mm;
 } PCB;
 
 typedef struct ThreadArgs
@@ -56,6 +68,7 @@ typedef struct ThreadArgs
 typedef struct TCB
 {
     uint32_t id;
+    HWThread hwt;
     pthread_t thread;
     ThreadArgs *t_args;
 } TCB;

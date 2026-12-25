@@ -81,12 +81,15 @@ void process_mem_free (uint32_t pgb)
     }
     pt_used[pgb / PT_ENTRIES] = 0;
 }
+
 int pt_map (uint32_t pgb, uint32_t vpnum)
 {
     uint32_t pfn;
 
     if (vpnum >= PT_ENTRIES)
         return -1;
+    if (phys_mem[pgb + vpnum] & PTE_VALID)
+        return 0;
     if (frame_alloc(&pfn) < 0)
         return -1;
     phys_mem[pgb + vpnum] = PTE_VALID | pfn;
