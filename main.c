@@ -4,6 +4,7 @@
 #include <time.h>
 #include "kernel.h"
 #include "memory.h"
+#include "mmu.h"
 
 HWC cfg;
 ProcessQueue pq;
@@ -35,6 +36,20 @@ int main(int argc, char *argv[])
     Kendu dauteke 
     */
 
+    /*
+    uint32_t pgb, paddr;
+    
+    pt_alloc(&pgb);
+    pt_map(pgb, 0);
+    pt_map(pgb, 1);
+    
+    if (mmu_translate(pgb, 0x000000, &paddr) == 0) printf("0x000000 -> %06X\n", paddr);
+    if (mmu_translate(pgb, 0x000004, &paddr) == 0) printf("0x000004 -> %06X\n", paddr);
+    if (mmu_translate(pgb, 0x001000, &paddr) == 0) printf("0x001000 -> %06X\n", paddr);
+    if (mmu_translate(pgb, 0x001008, &paddr) == 0) printf("0x001008 -> %06X\n", paddr);
+    if (mmu_translate(pgb, 0x002000, &paddr) != 0) printf("0x002000 -> ez mapeatua\n");
+    
+    */
     pthread_create(&clock, NULL, clock_run, NULL);
     pthread_create(&timer, NULL, timer_run, NULL);
     pthread_create(&process_generator, NULL, generate_process, NULL);
