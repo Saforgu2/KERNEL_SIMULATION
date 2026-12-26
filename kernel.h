@@ -52,7 +52,7 @@ typedef struct PCB
     uint32_t id;
     uint32_t life_time;
     uint32_t pc;
-    uint32_t data; //TODO esto pq? si y alo estamos haciendo en mm.data, en el pdf solo mm.data
+    uint32_t data; //TODO esto pq? si y alo estamos haciendo en mm.data, en el pdf solo mm.data // Para printearlo (solo prara comprobar luego)
     uint32_t regs[REGS_NUM];
     struct PCB *next;
     struct PCB *behind;

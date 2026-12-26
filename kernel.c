@@ -275,7 +275,7 @@ void *scheduler_run(void *arg)
 
 PCB *create_pcb ()
 {
-    PCB *pcb = malloc(sizeof(PCB));
+    PCB *pcb = calloc(1, sizeof(PCB));
     uint8_t nice = rand() % 256;
     uint32_t ran_dur = (rand() % cfg.duration + 100)  / 2;
 
@@ -352,7 +352,7 @@ void cpus_alloc ()
     uint32_t kop = cfg.cores * cfg.hwthreads;
     for (i = 0; i < cfg.n_cpus; i++)
     {
-        cfg.cpus[i].threads = malloc(kop * sizeof(TCB));
+        cfg.cpus[i].threads = calloc(kop, sizeof(TCB));
         cfg.threads_per_cpu = kop;
         cfg.cpus[i].id = i;
         for (j = 0; j < kop; j++)
