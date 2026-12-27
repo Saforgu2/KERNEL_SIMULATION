@@ -1,6 +1,5 @@
 #ifndef LOADER_H
 #define LOADER_H
-#include "Kernel.h"
 
 #include "kernel.h"
 
