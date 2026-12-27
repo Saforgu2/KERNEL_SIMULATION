@@ -10,6 +10,7 @@ HWC cfg;
 ProcessQueue pq;
 // ProcessQueueSpecial pqs;
 FinishedQueue fq;
+HWThread hwt;
 
 
 int main(int argc, char *argv[])
@@ -20,6 +21,8 @@ int main(int argc, char *argv[])
     PQ_init();
     global_init();
     mem_init();
+    uint32_t pgb, paddr;
+    HWThread hwt;
     /*
     uint32_t pgb;
 
@@ -48,6 +51,21 @@ int main(int argc, char *argv[])
     if (mmu_translate(pgb, 0x002000, &paddr) != 0) printf("0x002000 -> ez mapeatua\n");
     
     */
+
+    pt_alloc(&pgb);
+    pt_map(pgb, 0);
+    pt_map(pgb, 1);
+
+    hwt.ptbr = pgb;
+    tlb_flush(&hwt);
+
+    if (mmu_access(&hwt, 0x000000, &paddr) == 0) printf("-> %06X\n", paddr);
+    if (mmu_access(&hwt, 0x000000, &paddr) == 0) printf("-> %06X\n", paddr);
+    if (mmu_access(&hwt, 0x000004, &paddr) == 0) printf("-> %06X\n", paddr);
+    if (mmu_access(&hwt, 0x001000, &paddr) == 0) printf("-> %06X\n", paddr);
+    tlb_flush(&hwt);
+    if (mmu_access(&hwt, 0x000000, &paddr) == 0) printf("-> %06X\n", paddr);
+
     pthread_create(&clock, NULL, clock_run, NULL);
     pthread_create(&timer, NULL, timer_run, NULL);
     pthread_create(&process_generator, NULL, generate_process, NULL);
