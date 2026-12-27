@@ -34,9 +34,7 @@ int main(int argc, char *argv[])
     printf("%u\n", mem_read(USER_START));
     
     Kendu dauteke 
-    */
 
-    /*
     uint32_t pgb, paddr;
     
     pt_alloc(&pgb);

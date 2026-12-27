@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include "kernel.h"
+#include "loader.h"
 
 uint32_t global_id;
 uint32_t global_time;
@@ -231,20 +232,24 @@ void *timer_run (void *arg) //numero de ciclos/ticks= timerfreq 5--> 1ciclo cada
 void *generate_process (void *arg)
 {
     pthread_mutex_lock(&tg_mutex);
+    uint32_t next_prog = 0;
     while (!ct_end)
     {
         while (!tg_done && !ct_end)
             pthread_cond_wait(&tg_cond, &tg_mutex);
 
         if (!ct_end) {
-            PCB *pcb = create_pcb();
+            PCB *pcb = load_program(next_prog);
+            if (pcb != NULL) {
+                add_process_to_queue(pcb);
+                next_prog++;
+            }
             /*
             printf("------------------------------------\n");
             printf("PCB id: %u\n",       pcb->id);
             printf("PCB life_time: %u\n", pcb->life_time);
             printf("------------------------------------\n");
             */
-            add_process_to_queue(pcb);
 
             tg_done = 0;
             pthread_cond_signal(&tg_cond2);
@@ -273,6 +278,7 @@ void *scheduler_run(void *arg)
     return NULL;
 }
 
+// KENDU DAITEKE
 PCB *create_pcb ()
 {
     PCB *pcb = calloc(1, sizeof(PCB));
