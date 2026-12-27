@@ -47,7 +47,9 @@ int mmu_access (HWThread *hwt, uint32_t vaddr, uint32_t *paddr)
         }
     }
 
-    printf("TLB miss ");                           
+
+    printf("TLB miss ");
+    // TODO Aqui no es mmu_translate?
     pte = mem_read(hwt->ptbr + vpn);               
     if (!(pte & PTE_VALID))
         return -1;
