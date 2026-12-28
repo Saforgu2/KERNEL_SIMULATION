@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <pthread.h>
 #include <time.h>
+#include "mmu.h"
 #include "memory.h"
 #include "machine.h"
 
@@ -56,7 +57,7 @@ typedef struct PCB
     uint32_t id;
     uint32_t life_time;
     uint32_t pc;
-    uint32_t data_words; //TODO esto pq? si y alo estamos haciendo en mm.data, en el pdf solo mm.data --> Para saber donde termina el segmento de .data
+    uint32_t data_words; // ANS Para saber donde termina el segmento de .data
     uint32_t regs[REGS_NUM];
     struct PCB *next;
     struct PCB *behind;
@@ -66,13 +67,13 @@ typedef struct PCB
 typedef struct ThreadArgs
 {
     uint32_t gen;
+    HWThread hwt;
     PCB *pcb;
 } ThreadArgs;
 
 typedef struct TCB
 {
     uint32_t id;
-    HWThread hwt;
     pthread_t thread;
     ThreadArgs *t_args;
 } TCB;

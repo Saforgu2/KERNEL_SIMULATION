@@ -2,8 +2,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include <time.h>
+#include "mmu.h"
 #include "kernel.h"
 #include "loader.h"
+#include "machine.h"
 
 uint32_t global_id;
 uint32_t global_time;
@@ -580,6 +582,17 @@ void GT_size ()
         
         if (found)
         {
+            TCB *tcb = &cfg.cpus[i].threads[j];
+            PCB *pcb = pq.first;
+
+            tcb->t_args->hwt.pc = pcb->pc;
+            tcb->t_args->hwt.ptbr = pcb->mm.pgb;
+
+            memcpy(tcb->t_args->hwt.regs, pcb->regs, sizeof(tcb->t_args->hwt.regs));
+            tlb_flush(&tcb->t_args->hwt);
+
+            printf("[Dispatcher] P%u -> CPU %u thread %u (ptbr=0x%06X pc=0x%06X)\n", pcb->id, i, j, tcb->t_args->hwt.ptbr, tcb->t_args->hwt.pc);
+
             cfg.cpus[i].threads[j].t_args->pcb = pq.first;
             pq.first->state = RUNNING;
             pq.first = pq.first->behind;
