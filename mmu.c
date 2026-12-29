@@ -19,7 +19,8 @@ int mmu_translate (uint32_t ptbr, uint32_t vaddr, uint32_t *paddr)
     *paddr = (pte & PTE_PFN) * PAGE_WORDS + offset / 4;
     return 0;
 }
-/* Vacia la TLB (en cada cambio de contexto, como pide el PDF) */
+
+/* Vacia la TLB (en cada cambio de contexto) */
 void tlb_flush (HWThread *hwt)
 {
     uint32_t i;
@@ -41,11 +42,12 @@ int mmu_access (HWThread *hwt, uint32_t vaddr, uint32_t *paddr)
 
     for (i = 0; i < TLB_SIZE; i++) {            
         if (hwt->tlb.entries[i].valid && hwt->tlb.entries[i].vpn == vpn) {
-            printf("TLB hit  ");                   
+            printf("TLB hit  ");      
             *paddr = hwt->tlb.entries[i].pfn * PAGE_WORDS + offset / 4;
             return 0;
         }
     }
+    
 
 
     printf("TLB miss ");

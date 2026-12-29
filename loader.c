@@ -52,5 +52,18 @@ PCB* load_program (uint32_t prog_num)
     printf("Kargatuta %s: pgb=0x%06" PRIX32 ", data words=%" PRIu32 "\n",
            name, pgb, pcb->data_words);
 
+    dump_data(pcb, "before");
+
     return pcb;
+}
+
+void dump_data (const PCB *pcb, const char *when)
+{
+    printf("P%u .data %s\n", pcb->id, when);
+    for (uint32_t i = 0; i < pcb->data_words; i++) {
+        uint32_t va  = pcb->mm.data + i * 4;
+        uint32_t pfn = mem_read(pcb->mm.pgb + (va >> PAGE_SHIFT)) & PTE_PFN;
+        uint32_t v   = mem_read(pfn * PAGE_WORDS + (va & OFFSET_MASK) / 4);
+        printf("  0x%06X: %d\n", va, (int32_t) v);
+    }
 }

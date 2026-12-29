@@ -3,6 +3,7 @@
 #include <string.h>
 #include <time.h>
 #include "mmu.h"
+#include "cpu.h"
 #include "kernel.h"
 #include "loader.h"
 #include "machine.h"
@@ -496,6 +497,8 @@ void *process_run (void *args)
 {
     ThreadArgs *thread = (ThreadArgs *) args;
     PCB *pcb = thread->pcb;
+    HWThread *hwt = &thread->hwt;
+    StepResult res = STEP_OK;
     uint32_t my_gen = thread->gen;
     uint32_t process_time = 0;
     //printf("Haria exekutatzen\n");
@@ -512,7 +515,8 @@ void *process_run (void *args)
         if (ct_end)
             break;
         
-        pcb->life_time -= 1;
+        // pcb->life_time -= 1;
+        res = cpu_step(hwt);
         my_gen = tick_gen;
         process_time++;
 
@@ -521,45 +525,26 @@ void *process_run (void *args)
         pthread_cond_signal(&thread_run_cond2);
         pthread_mutex_unlock(&thread_remaining_mutex);
 
-        if (pcb->life_time == 0 || process_time >= QUANTUM)
+        if (res != STEP_OK || process_time >= QUANTUM)
             break;
     }
     pthread_mutex_lock(&thread_in_use_mutex);
     cfg.threads_in_use -= 1;
-    if (pcb->life_time == 0)
-        add_finished_to_queue(pcb);
-    else
+    if (res == STEP_OK)
         add_process_to_queue(pcb);
+    else {
+        dump_data(pcb, "after");
+        process_mem_free(pcb->mm.pgb);
+        add_finished_to_queue(pcb);
+    }
     pthread_mutex_unlock(&thread_in_use_mutex);
 
-    /*
-    printf("BUKATUTA:\n");
-    printf("PCB id: %u\n",        pcb->id);
-    printf("PCB life_time: %u\n", pcb->life_time);
-    printf("------------------------------------\n");
-
-    Egoera aldatu (FINISHED) eta gehitu bukatuen listara
-    */
     thread->pcb = NULL;
 
     pthread_mutex_unlock(&threads_run_mutex);
 
     return NULL;
 }
-/* 
-PCB *queue_pop (ProcessQueue *q)
-{
-    PCB *pcb = q->first;
-    
-    q->first = pcb->behind;
-    if (q->first == NULL)
-    q->last = NULL;
-    else
-    q->first->next = NULL;
-q->size--;
-return pcb;
-}
-*/
 
 void GT_size ()
 {
@@ -607,16 +592,6 @@ void GT_size ()
             cfg.threads_in_use++;
             cfg.cpus[i].threads[j].t_args->gen = tick_gen;
             pthread_create(&cfg.cpus[i].threads[j].thread, NULL, process_run, cfg.cpus[i].threads[j].t_args);
-
-            /*
-            printf("PCB id: %u\n",       cfg.cpus[i].threads[j].t_args.pcb->id);
-            printf("PCB life_time: %u\n", cfg.cpus[i].threads[j].t_args.pcb->life_time);
-            printf("------------------------------------\n");
-
-            free(cfg.cpus[i].threads[j].pcb);
-
-            cfg.cpus[i].threads[j].pcb = NULL;
-            */
         }
     }
 }

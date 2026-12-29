@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <pthread.h>
 #include <time.h>
+#include "cpu.h"
 #include "mmu.h"
 #include "memory.h"
 #include "machine.h"
