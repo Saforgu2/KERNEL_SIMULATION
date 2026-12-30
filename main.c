@@ -21,9 +21,11 @@ int main(int argc, char *argv[])
     PQ_init();
     global_init();
     mem_init();
+    
+    /*
+    
     uint32_t pgb, paddr;
     HWThread hwt;
-    /*
     uint32_t pgb;
 
     pt_alloc(&pgb);
@@ -50,7 +52,7 @@ int main(int argc, char *argv[])
     if (mmu_translate(pgb, 0x001008, &paddr) == 0) printf("0x001008 -> %06X\n", paddr);
     if (mmu_translate(pgb, 0x002000, &paddr) != 0) printf("0x002000 -> ez mapeatua\n");
     
-    */
+    
 
     pt_alloc(&pgb);
     pt_map(pgb, 0);
@@ -65,6 +67,8 @@ int main(int argc, char *argv[])
     if (mmu_access(&hwt, 0x001000, &paddr) == 0) printf("-> %06X\n", paddr);
     tlb_flush(&hwt);
     if (mmu_access(&hwt, 0x000000, &paddr) == 0) printf("-> %06X\n", paddr);
+
+    */
 
     pthread_create(&clock, NULL, clock_run, NULL);
     pthread_create(&timer, NULL, timer_run, NULL);

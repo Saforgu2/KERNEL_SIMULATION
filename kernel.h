@@ -75,6 +75,7 @@ typedef struct ThreadArgs
 typedef struct TCB
 {
     uint32_t id;
+    uint32_t started;
     pthread_t thread;
     ThreadArgs *t_args;
 } TCB;
@@ -110,17 +111,6 @@ typedef struct ProcessQueue
 
 extern ProcessQueue pq;
 
-/*
-typedef struct ProcessQueueSpecial
-{
-    PCB *first, *last;
-    uint32_t size;
-    pthread_mutex_t mutex;
-} ProcessQueueSpecial;
-
-extern ProcessQueueSpecial pqs;
-*/
-
 typedef struct FinishedQueue
 {
     PCB *first, *last;
@@ -149,8 +139,6 @@ void cpus_alloc ();
 void print_cpus ();
 void *process_run (void *args);
 void GT_size ();
-//PCB *queue_pop (ProcessQueue *q);
-
 
 PCB *create_pcb ();
 

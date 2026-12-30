@@ -143,11 +143,15 @@ void global_destroy(void)
     pthread_cond_destroy(&thread_run_cond);
     pthread_cond_destroy(&thread_run_cond2);
 
+    for (uint32_t i = 0; i < cfg.n_cpus; i++)
+        for (uint32_t j = 0; j < cfg.threads_per_cpu; j++)
+            if (cfg.cpus[i].threads[j].started)
+                pthread_join(cfg.cpus[i].threads[j].thread, NULL);
+
     print_cpus();
 
     free_pq();
     free_fq();
-    // free_pqs();
     free_cpus();
 }
 
@@ -207,7 +211,6 @@ void *timer_run (void *arg) //numero de ciclos/ticks= timerfreq 5--> 1ciclo cada
             pthread_mutex_unlock(&tsd_mutex);
 
             global_tick++;
-            //printf("Cycle\n");
         }
 
         if (cfg.threads_in_use > 0) {
@@ -247,12 +250,6 @@ void *generate_process (void *arg)
                 add_process_to_queue(pcb);
                 next_prog++;
             }
-            /*
-            printf("------------------------------------\n");
-            printf("PCB id: %u\n",       pcb->id);
-            printf("PCB life_time: %u\n", pcb->life_time);
-            printf("------------------------------------\n");
-            */
 
             tg_done = 0;
             pthread_cond_signal(&tg_cond2);
@@ -271,7 +268,6 @@ void *scheduler_run(void *arg)
             pthread_cond_wait(&tsd_cond, &tsd_mutex);
         
         if(!ct_end) {
-            //printf("scheduler:  %u\n", global_tick);
             GT_size();
             tsd_done = 0;
             pthread_cond_signal(&tsd_cond2);
@@ -390,21 +386,6 @@ void print_pq ()
         }
     }
 
-    /*
-    if (pqs.size >= 1)
-    {
-        current = pqs.last;
-        while (current)
-        {
-            printf("ESPEZIALAK:\n");
-            printf("PCB id: %u\n",        current->id);
-            printf("PCB life_time: %u\n", current->life_time);
-            printf("------------------------------------\n");
-            current = current->next;
-        }
-    }
-    */
-
     if (fq.size >= 1)
     {
         current = fq.last;
@@ -452,23 +433,6 @@ void free_fq ()
         fq.size = 0;
     }
 }
-/*
-void free_pqs ()
-{
-    if (pqs.size > 0) {
-        PCB *current = pqs.last, *next;
-        while (current)
-        {
-            next = current->next;
-            free(current);
-
-            current = next;
-        }
-        pqs.last = pqs.first = NULL;
-        pqs.size = 0;
-    }
-}
-*/
 
 void print_cpus ()
 {
@@ -569,6 +533,10 @@ void GT_size ()
         {
             TCB *tcb = &cfg.cpus[i].threads[j];
             PCB *pcb = pq.first;
+
+            if (tcb->started)
+                pthread_join(tcb->thread, NULL);
+            tcb->started = 1;
 
             tcb->t_args->hwt.pc = pcb->pc;
             tcb->t_args->hwt.ptbr = pcb->mm.pgb;
