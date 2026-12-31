@@ -127,6 +127,11 @@ void HWC_init ()
 
 void global_destroy(void)
 {
+    for (uint32_t i = 0; i < cfg.n_cpus; i++)
+        for (uint32_t j = 0; j < cfg.threads_per_cpu; j++)
+            if (cfg.cpus[i].threads[j].started)
+                pthread_join(cfg.cpus[i].threads[j].thread, NULL);
+
     pthread_mutex_destroy(&ct_mutex);
     pthread_mutex_destroy(&tg_mutex);
     pthread_mutex_destroy(&tsd_mutex);
@@ -142,11 +147,6 @@ void global_destroy(void)
     pthread_cond_destroy(&tsd_cond2);
     pthread_cond_destroy(&thread_run_cond);
     pthread_cond_destroy(&thread_run_cond2);
-
-    for (uint32_t i = 0; i < cfg.n_cpus; i++)
-        for (uint32_t j = 0; j < cfg.threads_per_cpu; j++)
-            if (cfg.cpus[i].threads[j].started)
-                pthread_join(cfg.cpus[i].threads[j].thread, NULL);
 
     print_cpus();
 
