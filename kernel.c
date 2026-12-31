@@ -163,7 +163,6 @@ void *clock_run (void *arg)
         while(ct_done < cfg.clock_freq) pthread_cond_wait(&ct_cond, &ct_mutex); // 1 = Hz
         //printf("Tick clock\n");
         ct_done = 0;
-        global_time++;
         if (global_time >= cfg.duration) {
             ct_end = 1;
             //printf("clock\n");
@@ -190,6 +189,7 @@ void *timer_run (void *arg) //numero de ciclos/ticks= timerfreq 5--> 1ciclo cada
     {
         ct_done++;
         ct_cycles++;
+        global_time++;
 
         if (ct_cycles == cfg.timer_freq) {
             ct_cycles = 0;
@@ -224,7 +224,7 @@ void *timer_run (void *arg) //numero de ciclos/ticks= timerfreq 5--> 1ciclo cada
             pthread_mutex_unlock(&threads_run_mutex);
         }
 
-        if (ct_done >= cfg.clock_freq) {
+        if (ct_done >= cfg.clock_freq || global_time >= cfg.duration) {
             pthread_cond_signal(&ct_cond);
             while (ct_done >= cfg.clock_freq && !ct_end)
                 pthread_cond_wait(&ct_cond2, &ct_mutex);
