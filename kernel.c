@@ -492,6 +492,9 @@ void *process_run (void *args)
         if (res != STEP_OK || process_time >= QUANTUM)
             break;
     }
+    pcb->pc = hwt->pc;
+    memcpy(pcb->regs, hwt->regs, sizeof(pcb->regs));
+
     pthread_mutex_lock(&thread_in_use_mutex);
     cfg.threads_in_use -= 1;
     if (res == STEP_OK)
